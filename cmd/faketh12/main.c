@@ -11,8 +11,13 @@
 
 #define DIFF_ADDR  ((unsigned char*)0x004AEBD0u)
 #define SCORE_ADDR ((unsigned int*)0x004B0C44u)
-#define PAGE_BASE  ((void*)0x004AE000u)
-#define PAGE_SIZE  0x3000u
+/* VirtualAlloc(MEM_RESERVE) requires the base to sit on a 64 KB allocation
+ * granularity boundary, not just a page boundary — 0x004AE000 isn't one, so
+ * Windows silently rounds it down to 0x004A0000 instead of honoring it.
+ * 0x004A0000 is 64 KB-aligned and the whole reserved range below still
+ * covers both target addresses (0x004AEBD0 and 0x004B0C44). */
+#define PAGE_BASE  ((void*)0x004A0000u)
+#define PAGE_SIZE  0x20000u
 
 int main(void) {
     void *p = VirtualAlloc(PAGE_BASE, PAGE_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
