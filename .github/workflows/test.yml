@@ -1,0 +1,19 @@
+name: test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  rescue-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22' }
+      - uses: ilammy/msvc-dev-cmd@v1
+        with: { arch: x86 }
+      - run: go vet ./...
+      - run: .\test\e2e.ps1
+        shell: pwsh
+      - run: go build -o bin\ .\cmd\pa1nk1ll3r
+      - uses: actions/upload-artifact@v4
+        with: { name: pa1nk1ll3r-0001, path: bin\pa1nk1ll3r.exe }
